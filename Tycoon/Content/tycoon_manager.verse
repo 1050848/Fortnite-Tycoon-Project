@@ -11,6 +11,9 @@ tycoon_player_data := class<final><persistable>:
     Cash:int = 100
     Income:int = 10
     UpgradeCost:int = 50
+    RebirthCount:int = 0
+    Multiplier:int = 1
+    RebirthRequirement:int = 500
 
 var TycoonPlayerData:weak_map(player, tycoon_player_data) = map{}
 
@@ -23,6 +26,9 @@ tycoon_manager := class(creative_device):
     UpgradeButton:button_device = button_device{}
 
     @editable
+    RebirthButton:button_device = button_device{}
+
+    @editable
     PassiveIncomeAmount:int = 5
 
     @editable
@@ -33,6 +39,7 @@ tycoon_manager := class(creative_device):
     OnBegin<override>()<suspends>:void=
         CollectButton.InteractedWithEvent.Subscribe(CollectCash)
         UpgradeButton.InteractedWithEvent.Subscribe(BuyUpgrade)
+        RebirthButton.InteractedWithEvent.Subscribe(TriggerRebirth)
 
         for (Player : GetPlayspace().GetPlayers()):
             InitializePlayer(Player)
@@ -109,3 +116,27 @@ tycoon_manager := class(creative_device):
 
             if (set TycoonPlayerData[Player] = NewData):
                 UpdateCashDisplay(Player, NewData)
+
+    TriggerRebirth(Agent:agent):void=
+         if (Player := player[Agent]):
+            if (Data := TycoonPlayerData[Player]):
+                if (Data.Cash >= Data.RebirthRequirement):
+                    NewRebirthCount := Data.RebirthCount + 1
+                    NewMultiplier := Data.Multiplier + 1
+                    NewRebirthRequirement := Data.RebirthRequirement * 2
+                    NewData := tycoon_player_data{
+                        Cash := 100
+                        Income := 10
+                        UpgradeCost := 50
+                        RebirthCount := NewRebirthCount
+                        Multiplier := NewMultiplier
+                        RebirthRequirement := NewRebirthRequirement
+                    }
+
+                    if (set TycoonPlayerData[Player] = NewData):
+                        UpdateCashDisplay(Player, NewData)
+                        Print("Rebirth Completed!")
+                else:
+                    Print("Not enough cash to rebrith!")
+
+
