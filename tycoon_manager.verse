@@ -5,8 +5,8 @@ using { /UnrealEngine.com/Temporary/UI }
 using { /UnrealEngine.com/Temporary/Diagnostics }
 
 # Creates the player's on-screen cash message.
-CashMessage<localizes>(Cash:int, Income:int):message =
-    "Cash: ${Cash}\nIncome: ${Income} per collection"
+CashMessage<localizes>(Cash:int, Income:int, RebirthCount:int, Multiplier:int, RebirthRequirement:int):message =
+    "Cash: ${Cash}\nIncome: ${Income} per collection\nRebirths: ${RebirthCount} | Mult: ${Multiplier}x\nNext Rebirth: ${RebirthRequirement}"
 
 # Stores each player's individual tycoon data.
 tycoon_player_data := class<final><persistable>:
@@ -62,7 +62,7 @@ tycoon_manager := class(creative_device):
        if (PlayerUI := GetPlayerUI[Player]):
             if (Data := TycoonPlayerData[Player]):
                 CashText := text_block{
-                    DefaultText := CashMessage(100, 10)
+                    DefaultText := CashMessage(Data.Cash, Data.Income, Data.RebirthCount, Data.Multiplier, Data.RebirthRequirement)
                 }
 
                 PlayerUI.AddWidget(CashText)
@@ -73,8 +73,8 @@ tycoon_manager := class(creative_device):
     # Refreshes the player's on-screen currency.
     UpdateCashDisplay(Player:player, Data:tycoon_player_data):void=
         if (CashText := CashDisplays[Player]):
-            CashText.SetText(CashMessage(Data.Cash, Data.Income))
-    
+            CashText.SetText(CashMessage(Data.Cash, Data.Income, Data.RebirthCount, Data.Multiplier, Data.RebirthRequirement))
+            
     # Handles manual cash collection.
     CollectCash(Agent:agent):void=
         if (Player := player[Agent]):
