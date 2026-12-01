@@ -34,12 +34,26 @@ tycoon_manager := class(creative_device):
     @editable
     PassiveIncomeInterval:float = 5.0
 
+    @editable
+    AreaUnlockButton:button_device = button_device{}
+
+    @editable
+    AreaUnlockCost:int = 250
+
+    @editable
+    AreaRequiredRebirths:int = 1
+
+    @editable
+    AreaProps:[]creative_prop = array{}
+
     var CashDisplays:[player]text_block = map{}
+    var UnlockedPlayers:[player]logic = map{}
 
     OnBegin<override>()<suspends>:void=
         CollectButton.InteractedWithEvent.Subscribe(CollectCash)
         UpgradeButton.InteractedWithEvent.Subscribe(BuyUpgrade)
         RebirthButton.InteractedWithEvent.Subscribe(TriggerRebirth)
+        AreaUnlockButton.InteractedWithEvent.Subscribe(UnlockArea)
 
         for (Player : GetPlayspace().GetPlayers()):
             InitializePlayer(Player)
@@ -47,6 +61,9 @@ tycoon_manager := class(creative_device):
         GetPlayspace().PlayerAddedEvent().Subscribe(InitializePlayer)
 
         spawn{PassiveIncomeLoop()}
+
+        for (Prop : AreaProps):
+            Prop.Hide()
 
     InitializePlayer(Player:player):void=
         if (ExistingData := TycoonPlayerData[Player]):
@@ -149,5 +166,36 @@ tycoon_manager := class(creative_device):
                         Print("Rebirth Completed!")
                 else:
                     Print("Not enough cash to rebrith!")
+
+    UnlockArea(Agent:agent):void=
+        if (Player := player[Agent]):
+            if (UnlockedPlayers[Player]?):
+                Print("Area already unlocked!")
+                return
+
+            if (Data := TycoonPlayerData[Player]):
+                if (Data.RebirthCount < AreaRequiredRebirths):
+                    Print("Not enough rebirths to unlock this area!")
+                    return
+            
+                if (Data.Cash >= AreaUnlockCost):
+                    NewData := tycoon_player_data{
+                        Cash := Data.Cash - AreaUnlockCost
+                        Income := Data.Income
+                        UpgradeCost := Data.UpgradeCost
+                        RebirthCount := Data.RebirthCount
+                        Multiplier := Data.Multiplier
+                        RebirthRequirement := Data.RebirthRequirement
+                    }
+
+                    if (set TycoonPlayerData[Player] = NewData):
+                        if (set UnlockedPlayers[Player] = true):
+                            for (Prop : AreaProps):
+                                Prop.Show()
+                            AreaUnlockButton.Disable()
+                            UpdateCashDisplay(Player, NewData)
+                            Print("New area unlocked!")
+                else:
+                    Print("Not enough cash to unlock this area!")
 
 
