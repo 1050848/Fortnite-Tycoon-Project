@@ -6,7 +6,7 @@ using { /UnrealEngine.com/Temporary/Diagnostics }
 
 # Creates the player's on-screen cash message.
 CashMessage<localizes>(Cash:int, Income:int, RebirthCount:int, Multiplier:int, RebirthRequirement:int):message =
-    "Cash: ${Cash}\nIncome: ${Income} per collection\nRebirths: ${RebirthCount} | Mult: ${Multiplier}x\nNext Rebirth: ${RebirthRequirement}"
+    "Cash: ${Cash}\nIncome: ${Income} per collection\nRebirths: {RebirthCount} | Mult: {Multiplier}x\nNext Rebirth: ${RebirthRequirement}"
 
 # Stores each player's individual tycoon data.
 tycoon_player_data := class<final><persistable>:
@@ -81,7 +81,7 @@ tycoon_manager := class(creative_device):
             if (Data := TycoonPlayerData[Player]):
                 Payout := Data.Income * Data.Multiplier
                 NewData := tycoon_player_data{
-                    Cash := Data.Cash + Data.Income
+                    Cash := Data.Cash + Payout
                     Income := Data.Income
                     UpgradeCost := Data.UpgradeCost
                     RebirthCount := Data.RebirthCount
@@ -102,6 +102,9 @@ tycoon_manager := class(creative_device):
                         Cash := Data.Cash - Data.UpgradeCost
                         Income := Data.Income + 25
                         UpgradeCost := Data.UpgradeCost + 50
+                        RebirthCount := Data.RebirthCount
+                        Multiplier := Data.Multiplier
+                        RebirthRequirement := Data.RebirthRequirement
                     }
 
                     if (set TycoonPlayerData[Player] = NewData):
@@ -121,10 +124,14 @@ tycoon_manager := class(creative_device):
     # Adds passive income to the player's balance.
     GrantPassiveIncome(Player:player):void=
         if (Data := TycoonPlayerData[Player]):
+            Payout := PassiveIncomeAmount * Data.Multiplier
             NewData := tycoon_player_data{
-                Cash := Data.Cash + PassiveIncomeAmount
+                Cash := Data.Cash + Payout
                 Income := Data.Income
                 UpgradeCost := Data.UpgradeCost
+                RebirthCount := Data.RebirthCount
+                Multiplier := Data.Multiplier
+                RebirthRequirement := Data.RebirthRequirement
             }
 
             if (set TycoonPlayerData[Player] = NewData):
