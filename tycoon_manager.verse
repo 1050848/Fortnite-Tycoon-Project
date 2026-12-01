@@ -74,15 +74,19 @@ tycoon_manager := class(creative_device):
     UpdateCashDisplay(Player:player, Data:tycoon_player_data):void=
         if (CashText := CashDisplays[Player]):
             CashText.SetText(CashMessage(Data.Cash, Data.Income, Data.RebirthCount, Data.Multiplier, Data.RebirthRequirement))
-            
+
     # Handles manual cash collection.
     CollectCash(Agent:agent):void=
         if (Player := player[Agent]):
             if (Data := TycoonPlayerData[Player]):
+                Payout := Data.Income * Data.Multiplier
                 NewData := tycoon_player_data{
                     Cash := Data.Cash + Data.Income
                     Income := Data.Income
                     UpgradeCost := Data.UpgradeCost
+                    RebirthCount := Data.RebirthCount
+                    Multiplier := Data.Multiplier
+                    RebirthRequirement := Data.RebirthRequirement
                 }
 
                 if (set TycoonPlayerData[Player] = NewData):

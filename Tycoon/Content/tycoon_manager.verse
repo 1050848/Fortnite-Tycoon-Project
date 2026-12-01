@@ -73,10 +73,14 @@ tycoon_manager := class(creative_device):
     CollectCash(Agent:agent):void=
         if (Player := player[Agent]):
             if (Data := TycoonPlayerData[Player]):
+                Payout := Data.Income * Data.Multiplier
                 NewData := tycoon_player_data{
                     Cash := Data.Cash + Data.Income
                     Income := Data.Income
                     UpgradeCost := Data.UpgradeCost
+                    RebirthCount := Data.RebirthCount
+                    Multiplier := Data.Multiplier
+                    RebirthRequirement := Data.RebirthRequirement
                 }
 
                 if (set TycoonPlayerData[Player] = NewData):
